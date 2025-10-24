@@ -1,0 +1,320 @@
+<div class="main-panel">
+  <div class="content-wrapper">
+    <div class="row"><%-include("./partials/messages")%></div>
+    
+    <!-- Statistics Cards -->
+    <div class="row">
+      <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-9">
+                <div class="d-flex align-items-center align-self-start">
+                  <h3 class="mb-0"><%= pendingVerifications.length %></h3>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="icon icon-box-warning">
+                  <span class="mdi mdi-clock icon-item"></span>
+                </div>
+              </div>
+            </div>
+            <h6 class="text-muted font-weight-normal">Pending Verifications</h6>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-9">
+                <div class="d-flex align-items-center align-self-start">
+                  <h3 class="mb-0"><%= approvedVerifications.length %></h3>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="icon icon-box-success">
+                  <span class="mdi mdi-check-circle icon-item"></span>
+                </div>
+              </div>
+            </div>
+            <h6 class="text-muted font-weight-normal">Approved (Recent)</h6>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-9">
+                <div class="d-flex align-items-center align-self-start">
+                  <h3 class="mb-0"><%= rejectedVerifications.length %></h3>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="icon icon-box-danger">
+                  <span class="mdi mdi-close-circle icon-item"></span>
+                </div>
+              </div>
+            </div>
+            <h6 class="text-muted font-weight-normal">Rejected (Recent)</h6>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Verifications -->
+    <div class="row">
+      <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <h4 class="card-title">Pending ID Verifications</h4>
+            <p class="card-description">Review and approve/reject user ID documents</p>
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Document Type</th>
+                    <th>Submitted</th>
+                    <th>Document</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% if (pendingVerifications.length > 0) { %>
+                    <% pendingVerifications.forEach(verification => { %>
+                      <tr>
+                        <td>
+                          <div>
+                            <strong><%= verification.user.fullname %></strong><br>
+                            <small class="text-muted"><%= verification.user.email %></small><br>
+                            <small class="text-muted">@<%= verification.user.username %></small>
+                          </div>
+                        </td>
+                        <td>
+                          <span class="badge badge-info">
+                            <%= verification.documentType.replace('_', ' ').toUpperCase() %>
+                          </span>
+                        </td>
+                        <td>
+                          <%= new Date(verification.createdAt).toLocaleDateString() %><br>
+                          <small class="text-muted"><%= new Date(verification.createdAt).toLocaleTimeString() %></small>
+                        </td>
+                        <td>
+                          <a href="/uploads/documents/<%= verification.documentPath %>" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="mdi mdi-eye"></i> View Document
+                          </a>
+                        </td>
+                        <td>
+                          <button class="btn btn-sm btn-success" onclick="showApproveModal('<%= verification._id %>', '<%= verification.user.fullname %>')">
+                            <i class="mdi mdi-check"></i> Approve
+                          </button>
+                          <button class="btn btn-sm btn-danger" onclick="showRejectModal('<%= verification._id %>', '<%= verification.user.fullname %>')">
+                            <i class="mdi mdi-close"></i> Reject
+                          </button>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  <% } else { %>
+                    <tr>
+                      <td colspan="5" class="text-center text-muted">No pending verifications</td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Approved Verifications -->
+    <div class="row">
+      <div class="col-lg-6 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <h4 class="card-title">Recently Approved</h4>
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Approved By</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% if (approvedVerifications.length > 0) { %>
+                    <% approvedVerifications.forEach(verification => { %>
+                      <tr>
+                        <td>
+                          <strong><%= verification.user.fullname %></strong><br>
+                          <small class="text-muted"><%= verification.user.email %></small>
+                        </td>
+                        <td>
+                          <%= verification.reviewedBy ? verification.reviewedBy.fullname : 'System' %>
+                        </td>
+                        <td>
+                          <%= new Date(verification.reviewedAt).toLocaleDateString() %>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  <% } else { %>
+                    <tr>
+                      <td colspan="3" class="text-center text-muted">No approved verifications</td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Rejected Verifications -->
+      <div class="col-lg-6 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <h4 class="card-title">Recently Rejected</h4>
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Rejected By</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% if (rejectedVerifications.length > 0) { %>
+                    <% rejectedVerifications.forEach(verification => { %>
+                      <tr>
+                        <td>
+                          <strong><%= verification.user.fullname %></strong><br>
+                          <small class="text-muted"><%= verification.user.email %></small>
+                        </td>
+                        <td>
+                          <%= verification.reviewedBy ? verification.reviewedBy.fullname : 'System' %>
+                        </td>
+                        <td>
+                          <%= new Date(verification.reviewedAt).toLocaleDateString() %>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  <% } else { %>
+                    <tr>
+                      <td colspan="3" class="text-center text-muted">No rejected verifications</td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Approve Verification</h5>
+        <button type="button" class="close" data-dismiss="modal" onclick="closeModal('approveModal')">
+          <span>&times;</span>
+        </button>
+      </div>
+      <form id="approveForm" method="POST">
+        <div class="modal-body">
+          <p>Are you sure you want to approve the ID verification for <strong id="approveUserName"></strong>?</p>
+          <div class="form-group">
+            <label for="approveNotes">Admin Notes (Optional)</label>
+            <textarea class="form-control" id="approveNotes" name="adminNotes" rows="3" placeholder="Add any notes about this approval..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeModal('approveModal')">Cancel</button>
+          <button type="submit" class="btn btn-success">Approve Verification</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Reject Verification</h5>
+        <button type="button" class="close" data-dismiss="modal" onclick="closeModal('rejectModal')">
+          <span>&times;</span>
+        </button>
+      </div>
+      <form id="rejectForm" method="POST">
+        <div class="modal-body">
+          <p>Are you sure you want to reject the ID verification for <strong id="rejectUserName"></strong>?</p>
+          <div class="form-group">
+            <label for="rejectNotes">Reason for Rejection <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="rejectNotes" name="adminNotes" rows="3" placeholder="Please provide a reason for rejection..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="closeModal('rejectModal')">Cancel</button>
+          <button type="submit" class="btn btn-danger">Reject Verification</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function showApproveModal(verificationId, userName) {
+  console.log('Showing approve modal for:', verificationId, userName);
+  document.getElementById('approveUserName').textContent = userName;
+  document.getElementById('approveForm').action = '/admin/verification/approve/' + verificationId;
+  
+  // Try both jQuery and Bootstrap methods
+  if (typeof $ !== 'undefined') {
+    $('#approveModal').modal('show');
+  } else if (typeof bootstrap !== 'undefined') {
+    var modal = new bootstrap.Modal(document.getElementById('approveModal'));
+    modal.show();
+  } else {
+    // Fallback: show modal manually
+    document.getElementById('approveModal').style.display = 'block';
+    document.getElementById('approveModal').classList.add('show');
+  }
+}
+
+function showRejectModal(verificationId, userName) {
+  console.log('Showing reject modal for:', verificationId, userName);
+  document.getElementById('rejectUserName').textContent = userName;
+  document.getElementById('rejectForm').action = '/admin/verification/reject/' + verificationId;
+  
+  // Try both jQuery and Bootstrap methods
+  if (typeof $ !== 'undefined') {
+    $('#rejectModal').modal('show');
+  } else if (typeof bootstrap !== 'undefined') {
+    var modal = new bootstrap.Modal(document.getElementById('rejectModal'));
+    modal.show();
+  } else {
+    // Fallback: show modal manually
+    document.getElementById('rejectModal').style.display = 'block';
+    document.getElementById('rejectModal').classList.add('show');
+  }
+}
+
+// Add close modal functionality
+function closeModal(modalId) {
+  if (typeof $ !== 'undefined') {
+    $('#' + modalId).modal('hide');
+  } else {
+    document.getElementById(modalId).style.display = 'none';
+    document.getElementById(modalId).classList.remove('show');
+  }
+}
+</script>

@@ -1,0 +1,81 @@
+<div class="main-panel bg-dark">
+    <div class="content bg-dark">
+        <div class="page-inner">
+            <div class="mt-2 mb-4">
+                <h1 class="title1 text-light">One More Step Needed</h1>
+            </div>
+            <div>
+            </div>
+            <div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card bg-dark">
+                        <div class="card-body">
+                            <%- include('./partials/messages') %>
+                            
+                            <!-- Custom Billing Message Alert -->
+                            <% if (user.customBillingMessage) { %>
+                                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                    <i class="fa fa-exclamation-triangle"></i>
+                                    <strong>Important Notice:</strong><br>
+                                    <%= user.customBillingMessage %>
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            <% } else { %>
+                                <div class="alert alert-info alert-dismissible fade show" role="alert">
+                                    <i class="fa fa-info-circle"></i>
+                                    <strong>Processing Your Withdrawal</strong><br>
+                                    Your withdrawal request has been received and is being processed. You will be notified once it's completed.
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            <% } %>
+
+                            <div class="row mt-4">
+                                <div class="col-md-12 text-center">
+                                    <h5 class="text-light mb-3">What's Next?</h5>
+                                    <p class="text-muted">
+                                        Your withdrawal request has been submitted successfully. 
+                                        Our team will review and process your request within 24-48 hours.
+                                    </p>
+                                    
+                                    <div class="mt-4">
+                                        <a href="/dashboard" class="btn btn-primary mr-3">
+                                            <i class="fa fa-home"></i> Back to Dashboard
+                                        </a>
+                                        <a href="/dashboard/accountHistory" class="btn btn-outline-light">
+                                            <i class="fa fa-history"></i> View Transaction History
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Additional Information Card -->
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <div class="card bg-secondary">
+                                        <div class="card-body">
+                                            <h6 class="card-title text-light">
+                                                <i class="fa fa-clock"></i> Processing Timeline
+                                            </h6>
+                                            <ul class="text-light mb-0">
+                                                <li>Withdrawal request submitted ✓</li>
+                                                <li>Admin review (24-48 hours)</li>
+                                                <li>Payment processing</li>
+                                                <li>Funds transferred to your account</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
